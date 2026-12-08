@@ -13,8 +13,9 @@
 # Логика недели (время: будни — один заход в зал, выходные — до двух сессий):
 #   • будни: кардио + силовая в одном заходе — только когда кардио лёгкое (Z2). Тяжёлое кардио — отдельный день без силовой ног.
 #   • 80/20: 1–2 ключевые сессии в неделю, остальное Z1–Z2. Ключевые в базе — «норвежский» суб-порог (контроль, не на износ).
-#   • Никита: плечо (реконструкция AC) → этапы op (0–2 нед.) → rtr (полный бег) → sh (вода без гребка) → полный план. Ваня всё это время идёт по обычной базе.
-#   • Силовая Никиты: база — 3 (A ноги, B ноги, C верх/ЛФК); build/специфика — 2 (поддержка + верх) + плиометрика.
+#   • Реальный старт обоих — 9 декабря 2026: втягивание (intro_*) → База II (base2_sh_* → base2_*) → build.
+#   • Никита: плечо (реконструкция AC) → вода без гребка до допуска к кролю. Силовая — только ноги до build, верх только с допуском хирурга.
+#   • Силовая Никиты: база — A ноги, B ноги + ЛФК плеча; build/специфика — 2 (поддержка + верх, с допуском) + плиометрика.
 
 templates:
   # ── База I · 9–22 ноября. Плечо Никиты уже порвано — верх не грузим.
@@ -52,107 +53,109 @@ templates:
       sat: { nikita: [walk_incline], vanya: [run_long_80] }
       sun: { nikita: [bike_easy_postop], vanya: [bike_long_120, run_off_bike] }
 
-  # ── 2–6 нед. после операции (декабрь): Никита бегает полностью (длинный бег догоняет за 2 недели), вел, ноги тяжело, плиометрика, ЛФК. Верх — нет.
-  base1_rtr_1:
-    title: База I · возвращение 1
+  # ── Втягивание (9 дек — 3 янв): реальный старт обоих 9 декабря. Только Z2, сессии до ~1 ч, без интенсива.
+  # Силовая — лёгкая, только ноги (плечо Никиты). Длинные растут медленно: бег 40 → 50 → 60, вел 60 → 60 → 75.
+  intro_1:
+    title: Втягивание · нед. 1
+    days:
+      mon: rest
+      tue: { together: [run_z2, strength_legs_intro] }
+      wed: { together: [bike_z2_45] }
+      thu: { together: [run_z2, strength_legs_intro] }
+      fri: { together: [bike_z2_45] }
+      sat: { together: [run_z2] }
+      sun: { together: [bike_z2_60], nikita: [shoulder_rehab@pm] }
+
+  intro_2:
+    title: Втягивание · нед. 2
+    days:
+      mon: rest
+      tue: { together: [run_z2, strength_legs_intro] }
+      wed: { together: [bike_z2_60] }
+      thu: { together: [run_z2, strength_legs_intro] }
+      fri: { together: [bike_z2_45] }
+      sat: { together: [run_long_50] }
+      sun: { together: [bike_z2_60], nikita: [shoulder_rehab@pm] }
+
+  intro_3:
+    title: Втягивание · нед. 3
+    days:
+      mon: rest
+      tue: { together: [run_easy_strides, strength_legs_intro] }
+      wed: { together: [bike_z2_60] }
+      thu: { together: [run_z2, strength_legs_intro] }
+      fri: { together: [bike_z2_60] }
+      sat: { together: [run_long_60] }
+      sun: { together: [bike_z2], nikita: [shoulder_rehab@pm] }
+
+  # ── База II, с 9 января (после Шерегеша): бассейн, тяжёлые ноги, первая интенсивность — суб-порог на веле.
+  # Ваня плавает, Никита — вода без гребка. Силовая Никиты — только ноги.
+  base2_sh_1:
+    title: База II · нед. 1
+    days:
+      mon: rest
+      tue: { together: [run_easy_strides], nikita: [strength_legs_a], vanya: [strength_min_a] }
+      wed: { together: [bike_z2_60] }
+      thu: { nikita: [swim_rehab], vanya: [swim_technique] }
+      fri: { together: [bike_z2], nikita: [plyo_a, strength_legs_b], vanya: [strength_min_b] }
+      sat: { together: [run_long_65@am], nikita: [swim_rehab@pm], vanya: [swim_aerobic@pm] }
+      sun: { together: [bike_long_90], nikita: [shoulder_rehab@pm] }
+
+  base2_sh_2:
+    title: База II · нед. 2
     days:
       mon: rest
       tue: { together: [run_easy_strides], nikita: [strength_legs_a], vanya: [strength_min_a] }
       wed: { together: [bike_sub_4] }
-      thu: { together: [run_z2], nikita: [plyo_a, strength_legs_b], vanya: [strength_min_b] }
-      fri: { together: [bike_z2] }
-      sat: { nikita: [run_long_70], vanya: [run_long_80] }
-      sun: { together: [bike_long_110], vanya: [run_off_bike], nikita: [shoulder_rehab@pm] }
+      thu: { nikita: [swim_rehab], vanya: [swim_technique] }
+      fri: { together: [bike_z2], nikita: [plyo_a, strength_legs_b], vanya: [strength_min_b] }
+      sat: { together: [run_long_70@am], nikita: [swim_rehab@pm], vanya: [swim_aerobic@pm] }
+      sun: { together: [bike_long_100, run_off_bike], nikita: [shoulder_rehab@pm] }
 
-  base1_rtr_2:
-    title: База I · возвращение 2
+  base2_sh_3:
+    title: База II · нед. 3
     days:
       mon: rest
       tue: { together: [run_easy_strides], nikita: [strength_legs_a], vanya: [strength_min_a] }
       wed: { together: [bike_sub_5] }
-      thu: { together: [run_z2], nikita: [plyo_a, strength_legs_b], vanya: [strength_min_b] }
-      fri: { together: [bike_z2] }
-      sat: { nikita: [run_long_80], vanya: [run_long_85] }
-      sun: { together: [bike_long_120], vanya: [run_off_bike], nikita: [shoulder_rehab@pm] }
+      thu: { nikita: [swim_rehab], vanya: [swim_technique] }
+      fri: { together: [bike_z2], nikita: [plyo_a, strength_legs_b], vanya: [strength_min_b] }
+      sat: { together: [run_long_75@am], nikita: [swim_rehab@pm], vanya: [swim_aerobic@pm] }
+      sun: { together: [bike_long_110, run_off_bike], nikita: [shoulder_rehab@pm] }
 
-  base1_rtr_3:
-    title: База I · возвращение 3
+  base2_sh_4:
+    title: База II · нед. 4
     days:
       mon: rest
       tue: { together: [run_easy_strides], nikita: [strength_legs_a], vanya: [strength_min_a] }
       wed: { together: [bike_sub_6] }
-      thu: { together: [run_z2], nikita: [plyo_a, strength_legs_b], vanya: [strength_min_b] }
-      fri: { together: [bike_z2] }
-      sat: { together: [run_long_90] }
-      sun: { together: [bike_long_130], vanya: [run_off_bike], nikita: [shoulder_rehab@pm] }
-
-  # ── База II, 6–12 нед. после операции: бассейн. Ваня плавает, Никита — вода без гребка.
-  base2_sh_1:
-    title: База II · плечо 1
-    days:
-      mon: rest
-      tue: { together: [run_easy_strides], nikita: [strength_legs_a], vanya: [strength_min_a] }
-      wed: { together: [bike_vo2_4] }
       thu: { nikita: [swim_rehab], vanya: [swim_technique] }
       fri: { together: [bike_z2], nikita: [plyo_a, strength_legs_b], vanya: [strength_min_b] }
-      sat: { together: [run_long_85@am], nikita: [swim_rehab@pm], vanya: [swim_aerobic@pm] }
+      sat: { together: [run_long_80@am], nikita: [swim_rehab@pm], vanya: [swim_aerobic@pm] }
       sun: { together: [bike_long_120, run_off_bike], nikita: [shoulder_rehab@pm] }
 
-  base2_sh_2:
-    title: База II · плечо 2
-    days:
-      mon: rest
-      tue: { together: [run_easy_strides], nikita: [strength_legs_a], vanya: [strength_min_a] }
-      wed: { together: [bike_vo2_5] }
-      thu: { nikita: [swim_rehab], vanya: [swim_technique] }
-      fri: { together: [bike_z2], nikita: [plyo_a, strength_legs_b], vanya: [strength_min_b] }
-      sat: { together: [run_long_90@am], nikita: [swim_rehab@pm], vanya: [swim_aerobic@pm] }
-      sun: { together: [bike_long_130, run_off_bike], nikita: [shoulder_rehab@pm] }
-
-  base2_sh_3:
-    title: База II · плечо 3
-    days:
-      mon: rest
-      tue: { together: [run_easy_strides], nikita: [strength_legs_a], vanya: [strength_min_a] }
-      wed: { together: [bike_vo2_6] }
-      thu: { nikita: [swim_rehab], vanya: [swim_technique] }
-      fri: { together: [bike_z2], nikita: [plyo_a, strength_legs_b], vanya: [strength_min_b] }
-      sat: { together: [run_long_95@am], nikita: [swim_rehab@pm], vanya: [swim_aerobic@pm] }
-      sun: { together: [bike_long_140, run_off_bike], nikita: [shoulder_rehab@pm] }
-
-  base2_sh_4:
-    title: База II · плечо 4
-    days:
-      mon: rest
-      tue: { together: [run_easy_strides], nikita: [strength_legs_a], vanya: [strength_min_a] }
-      wed: { together: [bike_vo2_4] }
-      thu: { nikita: [swim_rehab], vanya: [swim_technique] }
-      fri: { together: [bike_z2], nikita: [plyo_a, strength_legs_b], vanya: [strength_min_b] }
-      sat: { together: [run_long_90@am], nikita: [swim_rehab@pm], vanya: [swim_aerobic@pm] }
-      sun: { together: [bike_long_130, run_off_bike], nikita: [shoulder_rehab@pm] }
-
-  # ── База II полная (с 15 фев): кроль и верх Никите — с допуском хирурга.
+  # ── База II полная (с 15 фев): кроль Никите — с допуском хирурга. Силовая Никиты всё ещё только ноги, верх — не раньше build и с допуском.
   base2_1:
     title: База II · нед. 5
     days:
       mon: rest
-      tue: { together: [run_easy_strides], nikita: [strength_full_a], vanya: [strength_min_a] }
-      wed: { together: [bike_vo2_5] }
+      tue: { together: [run_easy_strides], nikita: [strength_legs_a], vanya: [strength_min_a] }
+      wed: { together: [bike_vo2_4] }
       thu: { together: [swim_technique] }
-      fri: { together: [bike_z2], nikita: [plyo_a, strength_full_b], vanya: [strength_min_b] }
-      sat: { together: [run_long_95@am, swim_aerobic@pm] }
-      sun: { together: [bike_long_140, run_off_bike], nikita: [strength_upper_hyp@pm] }
+      fri: { together: [bike_z2], nikita: [plyo_a, strength_legs_b], vanya: [strength_min_b] }
+      sat: { together: [run_long_85@am, swim_aerobic@pm] }
+      sun: { together: [bike_long_130, run_off_bike], nikita: [shoulder_rehab@pm] }
 
   base2_2:
     title: База II · нед. 6
     days:
       mon: rest
-      tue: { together: [run_easy_strides], nikita: [strength_full_a], vanya: [strength_min_a] }
-      wed: { together: [bike_vo2_6] }
+      tue: { together: [run_easy_strides], nikita: [strength_legs_a], vanya: [strength_min_a] }
+      wed: { together: [bike_vo2_5] }
       thu: { together: [swim_technique] }
-      fri: { together: [bike_z2], nikita: [plyo_a, strength_full_b], vanya: [strength_min_b] }
-      sat: { together: [run_long_100@am, swim_aerobic@pm] }
-      sun: { together: [bike_long_150, run_off_bike], nikita: [strength_upper_hyp@pm] }
+      fri: { together: [bike_z2], nikita: [plyo_a, strength_legs_b], vanya: [strength_min_b] }
+      sat: { together: [run_long_90@am, swim_aerobic@pm] }
+      sun: { together: [bike_long_140, run_off_bike], nikita: [shoulder_rehab@pm] }
 
   # ── Build (март — апрель): два блока по 3 недели, каждый следующий начинается чуть выше предыдущего.
   build_1:
