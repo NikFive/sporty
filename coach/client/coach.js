@@ -1,13 +1,13 @@
 import { createContext } from 'preact'
-import { useContext, useEffect } from 'preact/hooks'
-import { addDays, getPlanDay, setDayOverlay } from './plan'
-import { useCoach, useWhoop } from './whoop'
-import { adjustDay, assess } from './readiness'
-import { isDone } from './done'
+import { useContext } from 'preact/hooks'
+import { addDays, getDay as getPlanDay } from '../../src/lib/plan'
+import { useCoach } from './api'
+import { useWhoop } from '../../src/lib/whoop'
+import { adjustDay, assess } from './rules'
+import { isDone } from '../../src/lib/done'
 
 // Решение тренера как наложение на план (YAML не меняется).
-// Одна функция overlayDay для всех: getDay (plan.js) применяет её, поэтому лента недели, «Дальше»,
-// экран тренировки, пейджер и итоги дня видят один и тот же поправленный план.
+// Только явный вызов overlayDay возвращает изменённый день. Общий getDay всегда читает план.
 //
 // Скорректированная тренировка подменяет исходную целиком (название, вид спорта, разминка, основная
 // часть, заминка, зоны), исходник остаётся в item.planned. Отметка «Сделано» по-прежнему по item.id
@@ -132,9 +132,10 @@ export function useCoachState(athlete, today) {
   else { mode = 'rules'; dec = rulesDecision(today, athlete, data) }
 
   const state = { athlete, today, whoop, coach, data, mode, dec, flags: fresh ? assess(data)?.flags || [] : [] }
-  // наложение для getDay: только этот атлет и только окно «сегодня + 6 дней»
-  setDayOverlay(dec ? (day, a) => (a === athlete && inWindow(day.date, today) ? overlayDay(day, a, dec) : day) : null)
-  useEffect(() => () => setDayOverlay(null), [])
+  state.getDay = (date, a) => {
+    const day = getPlanDay(date, a)
+    return a === athlete && inWindow(date, today) ? overlayDay(day, a, dec) : day
+  }
   return state
 }
 
@@ -143,21 +144,3 @@ export const useCoachCtx = () => useContext(CoachCtx)
 
 /** Изменил ли тренер этот день (не сегодня — для плашки на экране дня). */
 export const dayTouched = (date, dec) => !!dec?.changes.some((c) => c.date === date || c.swap_with === date)
-
-/** Строка факторов под вердиктом: собирается кодом, не моделью. «Сон 6:06 из 10:00 · HRV в норме» */
-export function factorsLine(data, flags) {
-  const fmt = (h) => { const m = Math.round(h * 60); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}` }
-  const r = data?.recovery, b = data?.baseline || {}, s = data?.sleep
-  const has = new Set(flags.map((f) => f.key))
-  const sleep = s?.hours != null ? `Сон ${fmt(s.hours)}${s.needHours ? ` из ${fmt(s.needHours)}` : ''}` : null
-  const hrvPct = r?.hrv && b.hrv && b.days >= 4 ? Math.round((r.hrv / b.hrv - 1) * 100) : null
-  const parts = []
-  if (has.has('sleep') && sleep) parts.push(sleep)
-  if (has.has('hrv') && hrvPct != null) parts.push(`HRV ${hrvPct > 0 ? '+' : ''}${hrvPct}%`)
-  if (has.has('rhr') && r?.rhr && b.rhr) parts.push(`пульс +${Math.round(r.rhr - b.rhr)}`)
-  if (has.has('strain') && data?.strain?.yesterday) parts.push(`strain вчера ${data.strain.yesterday}`)
-  if (parts.length < 2 && !has.has('hrv') && r?.hrv) parts.push(hrvPct != null ? 'HRV в норме' : `HRV ${Math.round(r.hrv)}`)
-  if (parts.length < 2 && !has.has('sleep') && sleep) parts.push(sleep.replace('Сон', 'сон'))
-  const out = parts.slice(0, 2).join(' · ')
-  return out.charAt(0).toUpperCase() + out.slice(1)
-}

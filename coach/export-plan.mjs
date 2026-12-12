@@ -1,6 +1,6 @@
 // Экспорт плана для ИИ-тренера на сервере: развёрнутые дни сезона по атлетам + библиотека тренировок
-// + методичка. Пишет dist/_coach/{plan.json,coaching.md}. nginx закрывает /_coach/ снаружи,
-// сервер (server/coach.mjs) читает файлы с диска. Запускается в `npm run build` после vite build.
+// + методичка. Пишет dist/_coach/{plan.json,coaching.md}. nginx закрывает /_coach/ снаружи.
+// Запускается вручную из корня проекта только для разработки отключённого модуля.
 import { createServer } from 'vite'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
@@ -11,7 +11,7 @@ try {
   for (const a of P.ATHLETES) {
     days[a] = {}
     for (let d = P.addDays(P.PLAN_START, -7); d <= P.addDays(P.PLAN_END, 7); d = P.addDays(d, 1)) {
-      const day = P.getPlanDay(d, a)
+      const day = P.getDay(d, a)
       days[a][d] = {
         rest: day.rest || undefined,
         outside: day.outside || undefined,

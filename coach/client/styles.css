@@ -1,0 +1,79 @@
+/* Стили отключённого тренера */
+:root { --was: var(--label-3); }
+
+.vd-spin { flex: none; color: var(--label-2); animation: ptr-spin .9s linear infinite; }
+
+/* ── Строка тренировки: новое значение + «было» ── */
+.val { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
+.val-now { font-size: 17px; line-height: 22px; color: var(--label-2); }
+.was { font-size: 13px; line-height: 18px; color: var(--was); white-space: nowrap; }
+.session.is-changed .val-now { color: var(--label); }
+.chg { color: var(--label); }
+.session.is-cancelled .cell-title { color: var(--label-3); text-decoration: line-through; text-decoration-thickness: 1px; }
+.session.is-cancelled .badge { opacity: .4; }
+.done-slot { flex: none; width: 44px; }
+
+/* «Дальше»: второе значение под временем */
+.ahead .val-now { font-size: 17px; }
+.ahead-swap { color: var(--label-3); vertical-align: -2px; margin-right: 6px; }
+
+/* Заметка дня, изменённого тренером (не сегодня): переставлен / облегчён */
+.note-row { display: flex; align-items: center; gap: 12px; padding: 12px 10px 12px 14px; margin-bottom: 8px; min-height: 56px; }
+.note-row .badge { background: var(--glass-strong); color: var(--label); }
+.note-text { flex: 1; min-width: 0; font-size: 15px; line-height: 20px; }
+.note-text span { display: block; font-size: 14px; line-height: 19px; color: var(--label-2); }
+
+/* правки тренера списком */
+.ch .cell { align-items: flex-start; gap: 12px; padding: 12px 14px; }
+.ch .badge { margin-top: 2px; }
+.ch-day { display: block; font-size: 13px; line-height: 18px; color: var(--label-2); }
+.ch-title { display: block; font-size: 17px; line-height: 22px; font-weight: 600; }
+.ch-how { display: block; font-size: 15px; line-height: 20px; color: var(--label-2); margin-top: 2px; }
+.ch .val { padding-top: 0; }
+.ch .cell + .cell::before { left: 58px; }
+
+.cd-note { padding: 14px 16px; font-size: 15px; line-height: 21px; }
+
+/* отзыв + откат */
+.fb { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 8px 10px 8px 16px; }
+.fb-q { flex: 1; font-size: 17px; }
+.vote {
+  width: 44px; height: 36px; border-radius: 18px; display: grid; place-items: center;
+  background: var(--glass); box-shadow: var(--glass-hi), 0 0 0 0.5px var(--glass-border); color: var(--label-2);
+  transition: background-color .15s var(--ease), color .15s var(--ease), transform .15s var(--ease);
+}
+.vote.is-on { background: rgba(255, 255, 255, 0.2); color: var(--label); }
+.vote:active { transform: scale(0.96); }
+.act { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; font-size: 17px; color: var(--accent-text); width: 100%; }
+.act-wrap .act + .act { border-top: 0.5px solid var(--separator); }
+.cd-foot { font-size: 13px; line-height: 18px; color: var(--label-2); margin: 8px 4px 0; }
+.cd-off { opacity: .55; }
+
+/* ── Экран тренировки: версия тренера / по плану ── */
+.wo-seg { margin-top: 16px; }
+.wo-note { margin-top: 12px; padding: 12px 16px; }
+.wo-note-l { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--label-2); }
+.wo-note p { font-size: 15px; line-height: 21px; margin-top: 2px; }
+.wo-note.is-plan { box-shadow: var(--glass-hi), inset 0 0 0 0.5px var(--glass-border); }
+.ex li .sets { display: flex; flex-direction: column; align-items: flex-end; flex: none; max-width: 48%; text-align: right; }
+.ex li .sets .num { color: var(--label-2); }
+.ex li.is-changed .sets .num { color: var(--label); }
+/* «призрак» исходного профиля за новым */
+.pf-ghost { position: absolute; bottom: 0; border: 1px dashed rgba(235, 235, 245, 0.32); border-bottom: 0; border-radius: 3px 3px 0 0; background: transparent; }
+.pf-legend { display: flex; gap: 16px; margin-top: 10px; font-size: 12px; line-height: 16px; color: var(--label-2); }
+.pf-legend i { display: inline-block; width: 12px; height: 8px; margin-right: 6px; border-radius: 2px; vertical-align: 0; }
+.pf-legend .lg-was { border: 1px dashed rgba(235, 235, 245, 0.45); }
+
+.was-i { color: var(--was); }
+.ch-meta { display: block; font-size: 15px; line-height: 20px; color: var(--label); margin-top: 2px; }
+.ch-how { margin-top: 4px; }
+.ch-chev { align-self: center; }
+
+.val s.was { text-decoration-thickness: 1px; }
+
+.note-badge { background: var(--glass-strong); color: var(--label); }
+a.note-row:active { background: var(--glass-strong); }
+.ahead .val { align-items: flex-end; }
+
+.ex li .sets .ex-sets { max-width: none; }
+@media (prefers-reduced-motion: reduce) { .vd-spin { animation: none; } }

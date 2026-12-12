@@ -1,15 +1,14 @@
 import { useEffect } from 'preact/hooks'
-import { ArrowLeftRight, ChevronRight, HeartPulse, MountainSnow, Moon, PencilLine, Users } from 'lucide-preact'
+import { ChevronRight, HeartPulse, MountainSnow, Moon, Users } from 'lucide-preact'
 import {
-  ATHLETES, DAY_LONG, DAY_SHORT, MONTHS_GEN, PLAN_START, addDays, daysBetween, dayIndex, fmtDate, fmtHM,
+  ATHLETES, DAY_SHORT, MONTHS_GEN, PLAN_START, addDays, daysBetween, dayIndex, fmtDate, fmtHM,
   getDay, mondayOf, parse, plan,
 } from '../lib/plan'
 import { useDoneVersion } from '../lib/done'
 import { goDay, useSwipe } from '../lib/nav'
 import { WeekStrip } from '../components/WeekStrip'
-import { SessionRow, TimeVal } from '../components/SessionRow'
-import { VerdictRow } from '../components/Readiness'
-import { dayTouched, useCoachCtx } from '../lib/coach'
+import { SessionRow } from '../components/SessionRow'
+import { WhoopRow } from '../components/Readiness'
 
 export function plural(n, one, few, many) {
   const m10 = n % 10, m100 = n % 100
@@ -57,18 +56,14 @@ function partnerInfo(date, athlete, day) {
   return { soloIds, note }
 }
 
-export function Day({ date, athlete, todayDate, dir }) {
-  // getDay уже с поправками тренера (наложение ставит App), см. lib/coach.js
+export function Day({ date, athlete, todayDate, dir, whoop }) {
   const day = getDay(date, athlete)
-  const st = useCoachCtx()
   const isToday = date === todayDate
   const total = day.items.reduce((a, it) => a + it.minutes, 0)
   const swipe = useSwipe(() => goDay(addDays(date, 1)), () => goDay(addDays(date, -1)))
   useDoneVersion()
   const partner = partnerInfo(date, athlete, day)
   const deload = day.week?.kind === 'deload' && !day.event && !day.rest
-  // плашка на других днях, которые тренер поменял (сегодня всё видно в вердикте)
-  const touched = !isToday && st?.dec && !st.dec.rules && dayTouched(date, st.dec)
 
   useEffect(() => {
     const on = (e) => {
@@ -97,17 +92,7 @@ export function Day({ date, athlete, todayDate, dir }) {
 
       <div class={`day-body anim-${dir || 'none'}`} key={date} {...swipe}>
         <div style="height:12px" />
-        {isToday && st && <VerdictRow st={st} date={date} />}
-        {touched && (
-          <a class="card note-row" href={`#/coach/${todayDate}`}>
-            <span class="badge note-badge">{day.swappedWith ? <ArrowLeftRight size={18} strokeWidth={2} /> : <PencilLine size={18} strokeWidth={2} />}</span>
-            <span class="note-text">
-              {day.swappedWith ? `Тренер поменял местами этот день и ${DAY_SHORT[dayIndex(day.swappedWith)].toLowerCase()} ${parse(day.swappedWith).getDate()}` : 'Тренер поправил тренировки этого дня'}
-              <span>Решение от {dateLong(todayDate)}</span>
-            </span>
-            <ChevronRight class="chev" size={18} strokeWidth={2.5} />
-          </a>
-        )}
+        {isToday && <WhoopRow whoop={whoop} today={todayDate} />}
         {day.event && !isRace && day.event.kind !== 'medical' && (
           <div class="card event">
             <span class="badge bg-alt"><MountainSnow size={18} strokeWidth={2} /></span>
@@ -184,7 +169,6 @@ function Ahead({ date, athlete }) {
       <div class="card list">
         {days.map((d) => {
           const total = d.items.reduce((a, it) => a + it.minutes, 0)
-          const planned = d.items.reduce((a, it) => a + (it.plannedMinutes ?? it.minutes), 0)
           // главная тренировка дня (самая длинная) + счётчик остальных
           const main = [...d.items].sort((a, b) => b.minutes - a.minutes)[0]
           const titles = main ? `${main.workout?.title || ''}${d.items.length > 1 ? ` +${d.items.length - 1}` : ''}` : ''
@@ -194,12 +178,9 @@ function Ahead({ date, athlete }) {
                 {DAY_SHORT[dayIndex(d.date)]} {parse(d.date).getDate()}
               </span>
               <span class={`ahead-title${d.rest || d.outside ? ' is-off' : ''}`}>
-                {d.swappedWith && <ArrowLeftRight class="ahead-swap" size={15} strokeWidth={2.25} aria-label="переставлено тренером" />}
                 {d.rest ? (d.event?.kind === 'medical' ? 'Восстановление' : 'Выходной') : d.outside ? '—' : titles}
               </span>
-              {d.swappedWith ? (
-                <span class="val num"><span class="val-now">{fmtHM(total)}</span><span class="was">из {DAY_SHORT[dayIndex(d.swappedWith)].toLowerCase()}</span></span>
-              ) : (total > 0 || planned > 0) && <TimeVal now={total} was={planned !== total ? planned : null} label={`${total} мин вместо ${planned}, изменено тренером`} />}
+              {total > 0 && <span class="cell-value num">{fmtHM(total)}</span>}
             </button>
           )
         })}

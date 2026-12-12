@@ -74,7 +74,7 @@ function Whoop({ athlete }) {
               </span>
               <Check size={22} strokeWidth={2.5} class="check" />
             </div>
-            <button class="cell" onClick={() => confirm('Отключить WHOOP? Тренер перестанет править план') && disconnect(athlete)}>
+            <button class="cell" onClick={() => confirm('Отключить WHOOP? Показатели перестанут обновляться.') && disconnect(athlete)}>
               <span class="badge bg-mob"><Unlink size={18} strokeWidth={2} /></span>
               <span class="cell-text"><span class="cell-title is-danger" style="display:block">Отключить</span></span>
             </button>
@@ -93,7 +93,7 @@ function Whoop({ athlete }) {
         )}
       </div>
       <p class="footnote">
-        Берём восстановление, HRV, пульс покоя, сон и strain. Каждое утро тренер по ним правит план на неделю.
+        Показываем восстановление, HRV, пульс покоя, сон и нагрузку. Эти данные не меняют план тренировок.
         {mine ? ' Отметки «Сделано» сохраняются на сервере — переустановка приложения их не сотрёт' : ' После подключения отметки «Сделано» будут сохраняться на сервере'}
       </p>
     </>

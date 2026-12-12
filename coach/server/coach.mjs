@@ -1,6 +1,6 @@
 // ИИ-тренер дня: WHOOP + план недели + отметки «Сделано» + методичка → Claude → решение по неделе.
 // Решение проверяется жёсткими правилами (validate) и хранится поверх плана; YAML не меняется.
-// Архитектура и правила — docs/coaching.md § 7.2, server/README.md.
+// Архитектура и правила — docs/coaching.md § 7.2, coach/README.md.
 
 import Anthropic from '@anthropic-ai/sdk'
 import { readFileSync, statSync } from 'node:fs'
@@ -441,5 +441,12 @@ export function createCoach({ db, persist, whoop, log, planDir, athletes }) {
     return c.feedback
   }
 
-  return { run, today, feedback, startScheduler, enabled: !!client }
+  // Прежний обработчик свежей сводки. API Sporty его не подключает.
+  function onWhoopToday(athlete, data) {
+    db.athletes[athlete].lastToday = { recovery: data.recovery, at: data.fetchedAt }
+    const c = today(athlete)
+    if (client && data.recovery && c.status !== 'ok' && !c.running) run(athlete, { reason: 'open' }).catch(() => {})
+  }
+
+  return { run, today, feedback, startScheduler, onWhoopToday, enabled: !!client }
 }
